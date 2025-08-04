@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Loan Repayment Calculator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>Student Loan Repayment Calculator</h1>
+
+  <div class="inputs">
+    <label for="salary" class="salary">
+      Salary (£/year)
+      <input type="number" id="salary" placeholder="e.g. 30000" />
+    </label>
+
+    <label for="baseInterest" class="base">
+      Base Interest Rate (%)
+      <input type="number" id="baseInterest" step="0.01" value="4.3" />
+    </label>
+
+    <label for="effectiveInterest" class="total">
+      Total Interest Rate (%)
+      <input type="number" id="effectiveInterest" disabled />
+    </label>
+
+    <label for="startDate" class="startdate">
+      Start Date
+      <input type="month" id="startDate" />
+    </label>
+
+    <label for="startingDebt" class="starting">
+      Starting Debt (£)
+      <input type="number" id="startingDebt" placeholder="e.g. 25000" />
+    </label>
+
+    <label for="monthlyPayment" class="monthly">
+      Monthly Payment (£)
+      <input type="number" id="monthlyPayment" disabled />
+    </label>
+  </div>
+
+  <button id="calculateBtn">Calculate</button>
+  <button id="toggleTableBtn">Toggle Table</button>
+
+  <table id="amortizationTable" style="display: none;">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Starting Debt (£)</th>
+        <th>Interest Added (£)</th>
+        <th>Payment (£)</th>
+        <th>Ending Debt (£)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="chartContainer">
+    <canvas id="loanChart" height="100"></canvas>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

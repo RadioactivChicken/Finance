@@ -1,0 +1,89 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  line-height: 1.6;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-areas:
+    "salary   salary   base     total"
+    "startdate startdate .       ."
+    "starting starting monthly monthly";
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  font-weight: bold;
+}
+
+.salary    { grid-area: salary; }
+.base      { grid-area: base; }
+.total     { grid-area: total; }
+.startdate { grid-area: startdate; }
+.starting  { grid-area: starting; }
+.monthly   { grid-area: monthly; }
+
+input[type="number"],
+input[type="month"] {
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  font-size: 1rem;
+}
+
+.base input,
+.total input {
+  width: 50%;
+}
+
+#effectiveInterest,
+#monthlyPayment {
+  background: #eee;
+  color: #555;
+}
+
+#amortizationTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+#amortizationTable th,
+#amortizationTable td {
+  border: 1px solid #ccc;
+  padding: 0.5rem;
+  text-align: right;
+}
+
+#amortizationTable th {
+  background: #f4f4f4;
+}
+
+#chartContainer {
+  margin-top: 2rem;
+}
+
+button {
+  background: #0078d4;
+  border: none;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-right: 1rem;
+}
+
+button:hover {
+  background: #005a9e;
+}
