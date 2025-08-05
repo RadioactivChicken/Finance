@@ -1,23 +1,24 @@
 const ctx = document.getElementById('loanChart').getContext('2d');
 let loanChart;
 
-// auto‐calc monthly payment on salary input
+// recalc monthly payment on salary change
 document.getElementById('salary').addEventListener('input', () => {
   const salary = parseFloat(document.getElementById('salary').value) || 0;
-  let monthlyPay = 0;
+  let baseMonthly = 0;
   if (salary > 28470) {
-    monthlyPay = ((salary - 28470) * 0.09) / 12;
+    baseMonthly = ((salary - 28470) * 0.09) / 12;
   }
-  document.getElementById('monthlyPayment').value = monthlyPay.toFixed(2);
+  document.getElementById('monthlyPayment').value = baseMonthly.toFixed(2);
 });
 
 document.getElementById('calculateBtn').addEventListener('click', () => {
   const salary = parseFloat(document.getElementById('salary').value) || 0;
   const baseRate = parseFloat(document.getElementById('baseInterest').value) / 100;
   const principal = parseFloat(document.getElementById('startingDebt').value) || 0;
-  const payment = parseFloat(document.getElementById('monthlyPayment').value) || 0;
+  const overpay = parseFloat(document.getElementById('monthlyOverpay').value) || 0;
+  const initial = parseFloat(document.getElementById('initialPayment').value) || 0;
 
-  // determine effective annual rate
+  // compute effective annual rate
   let annualRate;
   if (salary <= 28470) {
     annualRate = baseRate;
@@ -29,7 +30,7 @@ document.getElementById('calculateBtn').addEventListener('click', () => {
   }
   document.getElementById('effectiveInterest').value = (annualRate * 100).toFixed(2);
 
-  // parse start date or default to now
+  // setup dates
   const startVal = document.getElementById('startDate').value;
   let currentDate = startVal
     ? new Date(...startVal.split('-').map((v,i) => i === 1 ? v-1 : v))
@@ -38,43 +39,62 @@ document.getElementById('calculateBtn').addEventListener('click', () => {
 
   const monthlyRate = annualRate / 12;
   let balance = principal;
-  let monthCount = 0;
-  const labels = [];
-  const debts = [];
-  const interests = [];
+  const labels = [], debts = [], interests = [];
   const tbody = document.querySelector('#amortizationTable tbody');
   tbody.innerHTML = '';
 
-  // stop after 360 months (30 years) or when paid off
-  while (balance > 0 && monthCount < 360) {
-    monthCount++;
-    const interest = +(balance * monthlyRate).toFixed(2);
-    const endingDebt = +(balance + interest - payment).toFixed(2);
+  // apply one-off initial payment
+  if (initial > 0) {
+    const dateLabel = currentDate.toLocaleString('default', {
+      month: 'short', year: 'numeric'
+    });
+    const newBalance = +(balance - initial).toFixed(2);
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td>${dateLabel}</td>
+        <td>${balance.toFixed(2)}</td>
+        <td>0.00</td>
+        <td>${initial.toFixed(2)}</td>
+        <td>${newBalance.toFixed(2)}</td>
+      </tr>
+    `);
+    labels.push(dateLabel);
+    debts.push(newBalance);
+    interests.push(0);
+    balance = newBalance;
+    currentDate.setMonth(currentDate.getMonth() + 1);
+  }
 
-    // format month-year
-    const label = currentDate.toLocaleString('default', {
-      month: 'short',
-      year: 'numeric'
+  // amortize up to 360 months
+  let count = 0;
+  while (balance > 0 && count < 360) {
+    count++;
+    const interest = +(balance * monthlyRate).toFixed(2);
+    const totalPay = +(parseFloat(document.getElementById('monthlyPayment').value) + overpay).toFixed(2);
+    const newBalance = +(balance + interest - totalPay).toFixed(2);
+    const dateLabel = currentDate.toLocaleString('default', {
+      month: 'short', year: 'numeric'
     });
 
     tbody.insertAdjacentHTML('beforeend', `
       <tr>
-        <td>${label}</td>
+        <td>${dateLabel}</td>
         <td>${balance.toFixed(2)}</td>
         <td>${interest.toFixed(2)}</td>
-        <td>${payment.toFixed(2)}</td>
-        <td>${endingDebt > 0 ? endingDebt.toFixed(2) : '0.00'}</td>
+        <td>${totalPay.toFixed(2)}</td>
+        <td>${newBalance > 0 ? newBalance.toFixed(2) : '0.00'}</td>
       </tr>
     `);
 
-    labels.push(label);
-    debts.push(endingDebt > 0 ? endingDebt : 0);
+    labels.push(dateLabel);
+    debts.push(newBalance > 0 ? newBalance : 0);
     interests.push(interest);
 
-    balance = endingDebt;
+    balance = newBalance;
     currentDate.setMonth(currentDate.getMonth() + 1);
   }
 
+  // render chart
   if (loanChart) loanChart.destroy();
   loanChart = new Chart(ctx, {
     type: 'line',
@@ -110,6 +130,6 @@ document.getElementById('calculateBtn').addEventListener('click', () => {
 });
 
 document.getElementById('toggleTableBtn').addEventListener('click', () => {
-  const t = document.getElementById('amortizationTable');
-  t.style.display = t.style.display === 'none' ? 'table' : 'none';
+  const tbl = document.getElementById('amortizationTable');
+  tbl.style.display = tbl.style.display === 'none' ? 'table' : 'none';
 });

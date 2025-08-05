@@ -15,9 +15,9 @@ h1 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-areas:
-    "salary   salary   base     total"
-    "startdate startdate .       ."
-    "starting starting monthly monthly";
+    "salary    salary   base     total"
+    "startdate startdate initial initial"
+    "starting  starting monthly monthly";
   gap: 1rem;
   margin-bottom: 1rem;
 }
@@ -32,6 +32,7 @@ label {
 .base      { grid-area: base; }
 .total     { grid-area: total; }
 .startdate { grid-area: startdate; }
+.initial   { grid-area: initial; }
 .starting  { grid-area: starting; }
 .monthly   { grid-area: monthly; }
 
@@ -51,6 +52,15 @@ input[type="month"] {
 #monthlyPayment {
   background: #eee;
   color: #555;
+}
+
+.monthly-inputs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.monthly-inputs input {
+  flex: 1;
 }
 
 #amortizationTable {
